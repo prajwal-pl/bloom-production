@@ -3,67 +3,79 @@ from computer_use import DaytonaComputerUse
 from daytona.v2 import ComputerUseScrollDirection
 
 
-class ScreenShotTool(BaseTool):
-    name: str = "Screenshot Tool"
-    description: str = "A tool for capturing screenshots inside a computer"
+class ComputerTool(BaseTool):
     computer: DaytonaComputerUse
+    # Return tool errors (e.g. bad key names) to the model so it can recover
+    # instead of aborting the whole agent run.
+    handle_tool_error: bool = True
+
+
+class ScreenShotTool(ComputerTool):
+    name: str = "screenshot"
+    description: str = "A tool for capturing screenshots inside a computer"
 
     def _run(self):
-        return self.computer.screenshot()
+        b64 = self.computer.screenshot()
+        return [
+            {"type": "text", "text": "Screenshot captured."},
+            {
+                "type": "image_url",
+                "image_url": {"url": f"data:image/png;base64,{b64}"},
+            },
+        ]
 
 
-class ClickTool(BaseTool):
-    name: str = "Click Tool"
+class ClickTool(ComputerTool):
+    name: str = "click"
     description: str = "A tool for clicking on positions inside a computer"
-    computer: DaytonaComputerUse
 
     def _run(self, x: int, y: int):
         return self.computer.click(x, y)
 
 
-class ClickElementTool(BaseTool):
-    name: str = "Click Element Tool"
+class ClickElementTool(ComputerTool):
+    name: str = "click_element"
     description: str = "A tool for clicking on elements inside a computer"
-    computer: DaytonaComputerUse
 
     def _run(self, name: str):
         return self.computer.click_element(name)
 
 
-class ScrollTool(BaseTool):
-    name: str = "Scroll Tool"
+class ScrollTool(ComputerTool):
+    name: str = "scroll"
     description: str = "A tool for scrolling inside a computer"
-    computer: DaytonaComputerUse
 
     def _run(self, x: int, y: int, direction: ComputerUseScrollDirection):
         return self.computer.scroll(x, y, direction)
 
 
-class TypeTool(BaseTool):
-    name: str = "Type Tool"
+class TypeTool(ComputerTool):
+    name: str = "type_text"
     description: str = "A tool for typing inside a computer"
-    computer: DaytonaComputerUse
 
     def _run(self, text: str):
         return self.computer.type(text)
 
 
-class PressTool(BaseTool):
-    name: str = "Press Tool"
-    description: str = "A tool for pressing keys inside a computer"
-    computer: DaytonaComputerUse
+class PressTool(ComputerTool):
+    name: str = "press"
+    description: str = (
+        "A tool for pressing a single key inside a computer. "
+        "Use single key names such as 'enter', 'escape', 'tab', 'backspace', "
+        "'up', 'down', 'left', 'right', or a single character. "
+        "For key combinations like ctrl+l use the hotkey tool instead."
+    )
 
     def _run(self, key: str):
         return self.computer.press(key)
 
 
-class HotKeyTool(BaseTool):
-    name: str = "HotKey Tool"
-    description: str = "A tool for pressing hotkeys inside a computer"
-    computer: DaytonaComputerUse
+class HotKeyTool(ComputerTool):
+    name: str = "hotkey"
+    description: str = (
+        "A tool for pressing a key combination (chord) inside a computer, "
+        "for example 'ctrl+l', 'ctrl+c', 'alt+f4' or 'ctrl+shift+t'."
+    )
 
-    def _run_press_hotkey(self, key: str):
+    def _run(self, key: str):
         return self.computer.press_hot_key(key)
-
-    def _run_release_hotkey(self, key: str):
-        return self.computer.release_hot_key(key)

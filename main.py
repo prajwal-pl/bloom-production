@@ -1,19 +1,36 @@
-import os
+import sys
 from dotenv import load_dotenv
-from daytona import Daytona, DaytonaConfig
-from config import daytona_config
+from langchain_core.messages import HumanMessage
+from agent import computer_use_agent, computer_use
 
 load_dotenv()
 
-# api_key = os.getenv("DAYTONA_API_KEY")
 
-# if not api_key:
-#     raise ValueError("DAYTONA_API_KEY is not set in the environment variables.")
+def main():
+    try:
+        response = computer_use_agent.invoke(
+            {
+                "messages": [
+                    HumanMessage(
+                        content="open the browser and navigate to https://github.com/prajwal-pl and take a screenshot"
+                    )
+                ]
+            }
+        )
+        messages = response.get("messages", [])
+        if messages:
+            last_message = messages[-1]
+            print(getattr(last_message, "text", None) or last_message.content)
+    except Exception as e:
+        print(f"\nAgent error: {e}", file=sys.stderr)
+    finally:
+        # Keep VNC open for inspection after task completes
+        try:
+            input("\nPress Enter to close VNC and stop computer use...")
+        except EOFError:
+            pass
+        computer_use.close()
 
 
-# daytona = Daytona(config=daytona_config)
-
-# sandbox = daytona.v2.create()
-
-# sandbox.computer_use.start()
-# if __name__ == "__main__":
+if __name__ == "__main__":
+    main()
