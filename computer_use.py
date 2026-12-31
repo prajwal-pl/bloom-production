@@ -35,3 +35,19 @@ class DaytonaComputerUse:
     ) -> str:
         result = self.sandbox.computer_use.mouse.scroll(x=x, y=y, direction=direction)
         return f"Scrolled {direction}: {result.success}"
+
+    def type(self, text: str):
+        self.sandbox.computer_use.keyboard.type(text=text)
+        return f"Typed: {text}"
+
+    def press(self, key: str):
+        self.sandbox.computer_use.keyboard.key(key=key)
+        return f"Pressed key: {key}"
+
+    def press_hot_key(self, key: str):
+        self.sandbox.computer_use.keyboard.down(key=key)
+        return f"Pressed hotkey: {key}"
+
+    def release_hot_key(self, key: str):
+        self.sandbox.computer_use.keyboard.up(key=key)
+        return f"Released hotkey: {key}"
