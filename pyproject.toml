@@ -9,6 +9,7 @@ dependencies = [
     "daytona>=2.24.0",
     "dotenv>=0.9.9",
     "fastapi>=0.170.8",
+    "jwt>=1.4.0",
     "langchain>=1.7.1",
     "langchain-deepseek>=1.2.1",
     "langchain-groq>=1.2.1",

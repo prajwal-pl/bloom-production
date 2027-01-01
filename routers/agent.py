@@ -1,10 +1,14 @@
 from fastapi import APIRouter
+from collections.abc import AsyncIterable
+from fastapi.responses import StreamingResponse
 from agent import computer_use_agent
 from langchain_core.messages import HumanMessage
+from auth import CurrentUser
 
 router = APIRouter(
     prefix="/agent",
     tags=["agent"],
+    dependencies=[CurrentUser],
     responses={404: {"description": "Not found"}},
 )
 
@@ -18,8 +22,8 @@ async def run_agent(query: str):
         return {"error": str(e)}
 
 
-@router.post("/stream", status_code=200)
-async def stream_agent_response(query: str):
+@router.post("/stream", status_code=200, response_class=StreamingResponse)
+async def stream_agent_response(query: str) -> AsyncIterable[dict]:
     try:
         async for response in computer_use_agent.astream(
             {"messages": [HumanMessage(query)]}
